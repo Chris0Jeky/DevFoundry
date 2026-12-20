@@ -222,4 +222,13 @@ public class TextDiffToolTests
         Assert.Contains("- D", result.OutputText);
         Assert.Contains("+ Y", result.OutputText);
     }
+
+    [Fact]
+    public void Execute_SaysNoDifferences_WhenTextsMatch()
+    {
+        var result = _tool.Execute(new ToolInput { Text = "same", SecondaryText = "same" });
+
+        Assert.True(result.Success);
+        Assert.StartsWith("No differences found.", result.OutputText);
+    }
 }

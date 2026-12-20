@@ -73,19 +73,52 @@ public sealed class JsonYamlConverterTool : ITool
 
     private static ToolResult ConvertJsonToYaml(string json)
     {
-        var jsonObject = JsonSerializer.Deserialize<object>(json);
+        using var doc = JsonDocument.Parse(json);
+        var data = ToPlainObject(doc.RootElement);
 
+        // Keys are emitted exactly as they appear in the JSON, and strings that
+        // would read back as another type (e.g. "123", "true") are quoted.
         var serializer = new SerializerBuilder()
-            .WithNamingConvention(CamelCaseNamingConvention.Instance)
+            .WithQuotingNecessaryStrings()
             .Build();
 
-        var yaml = serializer.Serialize(jsonObject);
+        var yaml = serializer.Serialize(data);
 
         return new ToolResult
         {
             Success = true,
             OutputText = yaml
         };
+    }
+
+    // JsonElement is opaque to YamlDotNet (it serializes its ValueKind property),
+    // so convert it to dictionaries, lists and scalars first.
+    private static object? ToPlainObject(JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                var map = new Dictionary<string, object?>();
+                foreach (var property in element.EnumerateObject())
+                {
+                    map[property.Name] = ToPlainObject(property.Value);
+                }
+                return map;
+            case JsonValueKind.Array:
+                return element.EnumerateArray().Select(ToPlainObject).ToList();
+            case JsonValueKind.String:
+                return element.GetString();
+            case JsonValueKind.Number:
+                if (element.TryGetInt64(out var l)) return l;
+                if (element.TryGetDecimal(out var d)) return d;
+                return element.GetDouble();
+            case JsonValueKind.True:
+                return true;
+            case JsonValueKind.False:
+                return false;
+            default:
+                return null;
+        }
     }
 
     private static ToolResult ConvertYamlToJson(string yaml)

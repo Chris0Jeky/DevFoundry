@@ -42,8 +42,8 @@ public sealed class JwtDecoderTool : ITool
                 };
             }
 
-            var header = DecodeBase64UrlPart(parts[0]);
-            var payload = DecodeBase64UrlPart(parts[1]);
+            var header = DecodeBase64UrlPart(parts[0], "header");
+            var payload = DecodeBase64UrlPart(parts[1], "payload");
 
             var result = new StringBuilder();
             result.AppendLine("=== HEADER ===");
@@ -73,7 +73,9 @@ public sealed class JwtDecoderTool : ITool
         }
     }
 
-    private static string DecodeBase64UrlPart(string base64Url)
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    private static string DecodeBase64UrlPart(string base64Url, string partName)
     {
         // Convert base64url to base64
         var base64 = base64Url.Replace('-', '+').Replace('_', '/');
@@ -89,8 +91,24 @@ public sealed class JwtDecoderTool : ITool
                 break;
         }
 
-        var bytes = Convert.FromBase64String(base64);
-        return Encoding.UTF8.GetString(bytes);
+        try
+        {
+            var bytes = Convert.FromBase64String(base64);
+            var text = StrictUtf8.GetString(bytes);
+
+            // A JWT header and payload are always base64url-encoded JSON objects.
+            using var doc = JsonDocument.Parse(text);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                throw new FormatException();
+            }
+
+            return text;
+        }
+        catch (Exception ex) when (ex is FormatException or DecoderFallbackException or JsonException)
+        {
+            throw new FormatException($"The {partName} segment is not base64url-encoded JSON.", ex);
+        }
     }
 
     private static string FormatJson(string json)

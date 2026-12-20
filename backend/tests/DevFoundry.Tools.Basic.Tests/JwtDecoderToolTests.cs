@@ -35,4 +35,16 @@ public class JwtDecoderToolTests
         Assert.False(result.Success);
         Assert.Contains("JWT decode error", result.ErrorMessage);
     }
+
+    [Fact]
+    public void Execute_ReturnsError_WhenPayloadIsNotJson()
+    {
+        // header {"alg":"none"} , payload "hello"
+        var input = new ToolInput { Text = "eyJhbGciOiJub25lIn0.aGVsbG8.sig" };
+
+        var result = _tool.Execute(input);
+
+        Assert.False(result.Success);
+        Assert.Contains("payload", result.ErrorMessage);
+    }
 }
