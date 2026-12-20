@@ -220,6 +220,19 @@ public sealed class TextDiffTool : ITool
     private static string FormatUnified(List<DiffLine> diff)
     {
         var sb = new StringBuilder();
+
+        if (diff.All(line => line.Type == DiffType.Unchanged))
+        {
+            sb.AppendLine("No differences found.");
+            sb.AppendLine();
+            foreach (var line in diff)
+            {
+                sb.AppendLine($"  {line.LeftLine}");
+            }
+
+            return sb.ToString();
+        }
+
         sb.AppendLine("--- Original");
         sb.AppendLine("+++ Modified");
         sb.AppendLine();

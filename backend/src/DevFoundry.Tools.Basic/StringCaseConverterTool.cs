@@ -76,7 +76,6 @@ public sealed class StringCaseConverterTool : ITool
         var normalized = Regex.Replace(input, @"[^A-Za-z0-9]+", " "); // punctuation -> space
         normalized = Regex.Replace(normalized, @"([a-z0-9])([A-Z])", "$1 $2"); // camelCase -> camel Case
         normalized = Regex.Replace(normalized, @"([A-Z]+)([A-Z][a-z])", "$1 $2"); // XMLParser -> XML Parser
-        normalized = Regex.Replace(normalized, @"(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])", " "); // split letters/digits
 
         return normalized.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
     }

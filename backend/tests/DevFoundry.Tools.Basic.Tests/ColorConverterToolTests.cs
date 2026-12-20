@@ -285,4 +285,22 @@ public class ColorConverterToolTests
             CultureInfo.CurrentUICulture = originalUiCulture;
         }
     }
+
+    [Theory]
+    [InlineData("rgb(-1, 0, 0)")]
+    [InlineData("rgb(0, 256, 0)")]
+    [InlineData("rgb(0, 0, 99999999999)")]
+    public void Execute_ReturnsRangeError_ForInvalidRgbComponents(string text)
+    {
+        var input = new ToolInput
+        {
+            Text = text,
+            Parameters = new Dictionary<string, object?> { ["targetFormat"] = "hex" }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.False(result.Success);
+        Assert.Contains("Color components must be between 0 and 255", result.ErrorMessage!);
+    }
 }

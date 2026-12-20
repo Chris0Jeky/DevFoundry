@@ -61,4 +61,42 @@ public class UrlEncoderToolTests
         Assert.False(result.Success);
         Assert.Contains("URL decode error", result.ErrorMessage);
     }
+
+    [Theory]
+    [InlineData("%")]
+    [InlineData("abc%2")]
+    [InlineData("%ZZ")]
+    [InlineData("%C3%28")]
+    public void Execute_ReturnsError_ForMalformedPercentEncoding(string text)
+    {
+        var input = new ToolInput
+        {
+            Text = text,
+            Parameters = new Dictionary<string, object?> { ["mode"] = "decode" }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.False(result.Success);
+        Assert.Contains("URL decode error", result.ErrorMessage);
+    }
+
+    [Theory]
+    [InlineData("caf%C3%A9%20au%20lait", "café au lait")]
+    [InlineData("a+b%2Bc", "a+b+c")]
+    [InlineData("already décodé", "already décodé")]
+    [InlineData("%F0%9F%98%80", "😀")]
+    public void Execute_DecodesValidPercentEncoding(string text, string expected)
+    {
+        var input = new ToolInput
+        {
+            Text = text,
+            Parameters = new Dictionary<string, object?> { ["mode"] = "decode" }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.True(result.Success);
+        Assert.Equal(expected, result.OutputText);
+    }
 }

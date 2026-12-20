@@ -120,24 +120,37 @@ public sealed class ColorConverterTool : ITool
 
     private static Color ParseRgb(string rgb)
     {
-        var match = Regex.Match(rgb, @"rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)", RegexOptions.IgnoreCase);
+        var match = Regex.Match(rgb, @"rgba?\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?[\d.]+)\s*)?\)", RegexOptions.IgnoreCase);
 
         if (!match.Success)
         {
             throw new ArgumentException("Invalid RGB/RGBA format. Use rgb(r, g, b) or rgba(r, g, b, a)");
         }
 
-        var r = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        var g = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
-        var b = int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture);
+        var r = ParseComponent(match.Groups[1].Value);
+        var g = ParseComponent(match.Groups[2].Value);
+        var b = ParseComponent(match.Groups[3].Value);
         var a = match.Groups[4].Success ? double.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture) : 1.0;
 
         return CreateColor(r, g, b, a);
     }
 
+    // Parse wide so values like 300, -5 or 99999999999 reach the 0-255 range
+    // check instead of failing the regex or overflowing int.
+    private static int ParseComponent(string value)
+    {
+        if (!long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n)
+            || n < 0 || n > 255)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), "Color components must be between 0 and 255.");
+        }
+
+        return (int)n;
+    }
+
     private static Color ParseHsl(string hsl)
     {
-        var match = Regex.Match(hsl, @"hsla?\s*\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)", RegexOptions.IgnoreCase);
+        var match = Regex.Match(hsl, @"hsla?\s*\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)%\s*,\s*(-?[\d.]+)%\s*(?:,\s*(-?[\d.]+)\s*)?\)", RegexOptions.IgnoreCase);
 
         if (!match.Success)
         {
