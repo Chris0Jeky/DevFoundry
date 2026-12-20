@@ -71,4 +71,71 @@ public class JsonFormatterToolTests
         Assert.False(result.Success);
         Assert.NotNull(result.ErrorMessage);
     }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-100)]
+    [InlineData(int.MinValue)]
+    [InlineData(17)]
+    [InlineData(1_000_000_000)]
+    [InlineData(int.MaxValue)]
+    public void Execute_ReturnsError_ForOutOfRangeIndentSize(int indentSize)
+    {
+        var input = new ToolInput
+        {
+            Text = "{\"a\":{\"b\":1}}",
+            Parameters = new Dictionary<string, object?>
+            {
+                ["indentSize"] = indentSize
+            }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.False(result.Success);
+        Assert.Null(result.OutputText);
+        Assert.NotNull(result.ErrorMessage);
+        Assert.Contains("indentSize", result.ErrorMessage);
+    }
+
+    [Theory]
+    [InlineData(0, "{\n\"a\": 1\n}")]
+    [InlineData(2, "{\n  \"a\": 1\n}")]
+    [InlineData(4, "{\n    \"a\": 1\n}")]
+    [InlineData(16, "{\n                \"a\": 1\n}")]
+    public void Execute_UsesRequestedIndentSize_WithinRange(int indentSize, string expected)
+    {
+        var input = new ToolInput
+        {
+            Text = "{\"a\":1}",
+            Parameters = new Dictionary<string, object?>
+            {
+                ["indentSize"] = indentSize
+            }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.True(result.Success);
+        Assert.Equal(expected, result.OutputText!.Replace("\r\n", "\n"));
+    }
+
+    [Fact]
+    public void Execute_IgnoresIndentSize_WhenMinifying()
+    {
+        var input = new ToolInput
+        {
+            Text = "{\"a\": 1}",
+            Parameters = new Dictionary<string, object?>
+            {
+                ["minify"] = true,
+                ["indentSize"] = -1
+            }
+        };
+
+        var result = _tool.Execute(input);
+
+        Assert.True(result.Success);
+        Assert.Equal("{\"a\":1}", result.OutputText);
+    }
 }
