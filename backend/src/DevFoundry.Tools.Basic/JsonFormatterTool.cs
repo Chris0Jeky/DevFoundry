@@ -6,6 +6,9 @@ namespace DevFoundry.Tools.Basic;
 
 public sealed class JsonFormatterTool : ITool
 {
+    internal const int MinIndentSize = 0;
+    internal const int MaxIndentSize = 16;
+
     public ToolDescriptor Descriptor { get; } = new()
     {
         Id = "json.formatter",
@@ -19,7 +22,7 @@ public sealed class JsonFormatterTool : ITool
             {
                 Name = "indentSize",
                 DisplayName = "Indent Size",
-                Description = "Number of spaces for indentation.",
+                Description = $"Number of spaces for indentation ({MinIndentSize}-{MaxIndentSize}).",
                 Type = "int",
                 DefaultValue = 2
             },
@@ -51,6 +54,15 @@ public sealed class JsonFormatterTool : ITool
 
             var minify = input.Parameters.TryGetValue("minify", out var m) && m is bool b && b;
             var indentSize = input.Parameters.TryGetValue("indentSize", out var i) && i is int n ? n : 2;
+
+            if (!minify && (indentSize < MinIndentSize || indentSize > MaxIndentSize))
+            {
+                return new ToolResult
+                {
+                    Success = false,
+                    ErrorMessage = $"indentSize must be between {MinIndentSize} and {MaxIndentSize}; got {indentSize}."
+                };
+            }
 
             var options = new JsonWriterOptions
             {
