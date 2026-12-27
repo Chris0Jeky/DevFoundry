@@ -29,10 +29,10 @@
           :key="tool.id"
           :class="['tool-item', { active: toolsStore.selectedToolId === tool.id }]"
         >
-          <div class="tool-content" @click="selectTool(tool.id)">
+          <RouterLink class="tool-content" :to="{ name: 'tool', params: { id: tool.id } }">
             <div class="tool-name">{{ tool.displayName }}</div>
             <div class="tool-description">{{ tool.description }}</div>
-          </div>
+          </RouterLink>
           <button
             class="favorite-button"
             :class="{ favorited: favoritesStore.isFavorite(tool.id) }"
@@ -49,11 +49,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useToolsStore } from '@/stores/toolsStore'
 import { useFavoritesStore } from '@/stores/favoritesStore'
 
-const router = useRouter()
 const toolsStore = useToolsStore()
 const favoritesStore = useFavoritesStore()
 const searchQuery = ref('')
@@ -77,11 +76,6 @@ const filteredToolsByCategory = computed(() => {
   })
   return filtered
 })
-
-function selectTool(toolId: string) {
-  toolsStore.selectTool(toolId)
-  router.push({ name: 'tool', params: { id: toolId } })
-}
 </script>
 
 <style scoped>
@@ -166,6 +160,8 @@ function selectTool(toolId: string) {
 
 .tool-content {
   flex: 1;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 

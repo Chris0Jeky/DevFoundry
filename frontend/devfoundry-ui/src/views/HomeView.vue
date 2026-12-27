@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToolsStore } from '@/stores/toolsStore'
 import AppShell from '@/components/layout/AppShell.vue'
@@ -13,14 +13,17 @@ import AppShell from '@/components/layout/AppShell.vue'
 const route = useRoute()
 const toolsStore = useToolsStore()
 
-onMounted(async () => {
-  await toolsStore.fetchTools()
+// Resolve against the loaded catalog so direct links, browser history, and
+// sidebar navigation share one source of truth. Unknown IDs select no tool.
+watch(
+  [() => route.params.id, () => toolsStore.tools],
+  ([id, tools]) => {
+    toolsStore.selectTool(typeof id === 'string' && tools.some(tool => tool.id === id) ? id : null)
+  },
+  { immediate: true }
+)
 
-  // If there's a tool ID in the route, select it
-  if (route.params.id && typeof route.params.id === 'string') {
-    toolsStore.selectTool(route.params.id)
-  }
-})
+onMounted(() => toolsStore.fetchTools())
 </script>
 
 <style scoped>
