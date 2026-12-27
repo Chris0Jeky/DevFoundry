@@ -68,3 +68,17 @@ VITE_API_BASE_URL=http://localhost:5000
 1. Create a new component in `src/components/tools/`
 2. Add it to the `toolComponents` mapping in `ToolPanelContainer.vue`
 3. Use the shared styles from `tool-panel-styles.css`
+
+## Browser regression checks
+
+These optional tests load the production bundle in Chromium against a loopback server
+and a synthetic API catalog. No running .NET API or account is required.
+With Python and the Playwright Python package installed, run from this directory:
+
+```bash
+python -m playwright install chromium
+npm run build
+python -m unittest discover -s tests -v
+```
+
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium executable instead.

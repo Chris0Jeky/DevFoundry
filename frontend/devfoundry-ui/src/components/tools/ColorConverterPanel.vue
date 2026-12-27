@@ -78,11 +78,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useToolsStore } from '@/stores/toolsStore'
 import type { ToolDescriptor } from '@/types/tool'
 
-const props = defineProps<{
+defineProps<{
   tool: ToolDescriptor
 }>()
 

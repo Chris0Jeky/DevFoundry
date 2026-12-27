@@ -76,9 +76,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useToolsStore } from '@/stores/toolsStore'
-import type { ToolDescriptor, ToolRunRequest } from '@/types/tool'
+import type { ToolDescriptor } from '@/types/tool'
 
-const props = defineProps<{
+defineProps<{
   tool: ToolDescriptor
 }>()
 

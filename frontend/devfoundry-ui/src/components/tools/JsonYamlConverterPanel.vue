@@ -18,7 +18,7 @@
           v-model="inputText"
           class="textarea"
           rows="10"
-          :placeholder="mode === 'json-to-yaml' ? '{\"key\": \"value\"}' : 'key: value'"
+          :placeholder="mode === 'json-to-yaml' ? jsonExample : 'key: value'"
         ></textarea>
       </div>
 
@@ -51,13 +51,14 @@ import { ref } from 'vue'
 import { useToolsStore } from '@/stores/toolsStore'
 import type { ToolDescriptor } from '@/types/tool'
 
-const props = defineProps<{
+defineProps<{
   tool: ToolDescriptor
 }>()
 
 const toolsStore = useToolsStore()
 const inputText = ref('')
 const outputText = ref('')
+const jsonExample = '{"key": "value"}'
 const mode = ref('json-to-yaml')
 const isLoading = ref(false)
 const error = ref('')
