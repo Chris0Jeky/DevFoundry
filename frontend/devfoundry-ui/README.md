@@ -82,3 +82,13 @@ python -m unittest discover -s tests -v
 ```
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium executable instead.
+
+## Local recent activity
+
+The sidebar keeps at most 50 successful runs in this browser profile. History
+contains only tool IDs and timestamps. No tool input, secondary input, result
+or parameter values are saved as history. Older history records are migrated
+on startup, retaining only valid metadata; malformed entries are discarded.
+Use **Clear history** to remove recent activity. If the browser prevents saving or clearing activity, the UI reports that limitation; clear the site's data in
+the browser to remove old records when the app cannot. Favorite selections
+and theme preferences remain separate from tool history.

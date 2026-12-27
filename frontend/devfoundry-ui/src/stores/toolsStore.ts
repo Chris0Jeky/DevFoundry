@@ -44,17 +44,18 @@ export const useToolsStore = defineStore('tools', () => {
   }
 
   async function runTool(request: ToolRunRequest): Promise<ToolRunResult> {
-    if (!selectedToolId.value) {
+    const toolId = selectedToolId.value
+    if (!toolId) {
       throw new Error('No tool selected')
     }
 
     isLoading.value = true
     error.value = null
     try {
-      const result = await toolsApi.runTool(selectedToolId.value, request)
+      const result = await toolsApi.runTool(toolId, request)
 
       if (result.success) {
-        useFavoritesStore().addToHistory(selectedToolId.value, request.text)
+        useFavoritesStore().addToHistory(toolId)
       }
 
       return result

@@ -6,7 +6,13 @@ export type Theme = 'light' | 'dark' | 'auto'
 export const useThemeStore = defineStore('theme', () => {
   const STORAGE_KEY = 'devfoundry-theme'
 
-  const theme = ref<Theme>((localStorage.getItem(STORAGE_KEY) as Theme) || 'auto')
+  const theme = ref<Theme>('auto')
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark' || stored === 'auto') theme.value = stored
+  } catch {
+    // Restricted browser storage must not prevent the app from mounting.
+  }
   const isDark = ref(false)
 
   // Update isDark based on theme preference and system preference
@@ -30,7 +36,11 @@ export const useThemeStore = defineStore('theme', () => {
 
   // Watch for theme changes
   watch(theme, (newTheme) => {
-    localStorage.setItem(STORAGE_KEY, newTheme)
+    try {
+      localStorage.setItem(STORAGE_KEY, newTheme)
+    } catch {
+      // Keep the current session preference.
+    }
     updateIsDark()
   })
 

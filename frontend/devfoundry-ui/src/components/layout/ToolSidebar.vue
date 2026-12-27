@@ -9,6 +9,22 @@
       />
     </div>
 
+    <div class="activity-summary">
+      <h3 class="activity-title">Recent activity</h3>
+      <p>Only tool IDs and times are kept, not input or output.</p>
+      <p v-if="favoritesStore.history.length">{{ favoritesStore.history.length }} recent runs</p>
+      <p v-else>No recent tool activity.</p>
+      <p v-if="favoritesStore.historyStorageStatus === 'memory-only'" role="status">
+        Recent activity is kept for this session only.
+      </p>
+      <p v-else-if="favoritesStore.historyStorageStatus === 'unavailable'" role="status">
+        History could not be saved or cleared. Clear this site's browser data to remove any old history.
+      </p>
+      <button class="clear-history-button" type="button" @click="favoritesStore.clearHistory()">
+        Clear history
+      </button>
+    </div>
+
     <div v-if="toolsStore.isLoading" class="loading">
       Loading tools...
     </div>
@@ -101,6 +117,31 @@ const filteredToolsByCategory = computed(() => {
 
 .search-input:focus {
   border-color: var(--color-primary);
+}
+
+.activity-summary {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.activity-title {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.activity-summary p {
+  margin: 0.25rem 0;
+}
+
+.clear-history-button {
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-text);
 }
 
 .loading,
