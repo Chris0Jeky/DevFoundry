@@ -53,9 +53,9 @@ export const useToolsStore = defineStore('tools', () => {
     try {
       const result = await toolsApi.runTool(selectedToolId.value, request)
 
-      // Track tool usage in history
-      const favoritesStore = useFavoritesStore()
-      favoritesStore.addToHistory(selectedToolId.value, request.text)
+      if (result.success) {
+        useFavoritesStore().addToHistory(selectedToolId.value, request.text)
+      }
 
       return result
     } catch (e: any) {
