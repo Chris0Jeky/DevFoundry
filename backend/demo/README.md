@@ -183,6 +183,18 @@ dotnet run
 # Terminal 2: Open browser to demo/web-demo.html
 ```
 
+### Check the standalone web demo without the API
+
+With Python Playwright and its Chromium browser available, run this from the repository root:
+
+```bash
+python backend/demo/tests/test_web_demo.py
+```
+
+You can point `CHROMIUM_PATH` to an existing Chromium executable instead. The tests load
+the HTML directly, block network requests and answer tool calls with synthetic data.
+They check the demo UI, not the .NET implementation of the tools.
+
 ## 📚 Additional Resources
 
 - **CLAUDE.md** - Working with this codebase

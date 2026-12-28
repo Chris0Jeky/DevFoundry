@@ -491,117 +491,48 @@
             }
         }
 
-        // Tool-specific functions
-        async function formatJson() {
+        // One output state transition for every single-tool card.
+        async function runToolCard(outputId, pending, toolId, input, parameters) {
+            const output = document.getElementById(outputId);
+            output.textContent = pending;
+            output.className = 'output';
+            const result = await executeTool(toolId, input, parameters);
+            output.textContent = result.success ? result.outputText : `Error: ${result.errorMessage}`;
+            output.className = result.success ? 'output success' : 'output error';
+        }
+
+        function formatJson() {
             const input = document.getElementById('json-input').value;
             const indentSize = document.getElementById('json-indent').value;
-            const output = document.getElementById('json-output');
-
-            output.textContent = 'Processing...';
-            output.className = 'output';
-
-            const params = indentSize === '0' ? { minify: 'true' } : { indentSize: indentSize };
-            const result = await executeTool('json.formatter', input, params);
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            const params = indentSize === '0' ? { minify: 'true' } : { indentSize };
+            return runToolCard('json-output', 'Processing...', 'json.formatter', input, params);
         }
 
-        async function convertYaml() {
+        function convertYaml() {
             const input = document.getElementById('yaml-input').value;
             const mode = document.getElementById('yaml-direction').value;
-            const output = document.getElementById('yaml-output');
-
-            output.textContent = 'Processing...';
-            output.className = 'output';
-
-            const result = await executeTool('json.yaml', input, { mode: mode });
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            return runToolCard('yaml-output', 'Processing...', 'json.yaml', input, { mode });
         }
 
-        async function encodeBase64() {
+        function encodeBase64() {
             const input = document.getElementById('base64-input').value;
-            const output = document.getElementById('base64-output');
-
-            output.textContent = 'Processing...';
-            output.className = 'output';
-
-            const result = await executeTool('encoding.base64', input, { mode: 'encode' });
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            return runToolCard('base64-output', 'Processing...', 'encoding.base64', input, { mode: 'encode' });
         }
 
-        async function decodeBase64() {
+        function decodeBase64() {
             const input = document.getElementById('base64-input').value;
-            const output = document.getElementById('base64-output');
-
-            output.textContent = 'Processing...';
-            output.className = 'output';
-
-            const result = await executeTool('encoding.base64', input, { mode: 'decode' });
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            return runToolCard('base64-output', 'Processing...', 'encoding.base64', input, { mode: 'decode' });
         }
 
-        async function generateUuid() {
+        function generateUuid() {
             const count = document.getElementById('uuid-count').value;
-            const output = document.getElementById('uuid-output');
-
-            output.textContent = 'Generating...';
-            output.className = 'output';
-
-            const result = await executeTool('generation.uuid', '', { count: count });
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            return runToolCard('uuid-output', 'Generating...', 'generation.uuid', '', { count });
         }
 
-        async function calculateHash() {
+        function calculateHash() {
             const input = document.getElementById('hash-input').value;
             const algorithm = document.getElementById('hash-algorithm').value;
-            const output = document.getElementById('hash-output');
-
-            output.textContent = 'Calculating...';
-            output.className = 'output';
-
-            const result = await executeTool('crypto.hash', input, { algorithm: algorithm });
-
-            if (result.success) {
-                output.textContent = result.outputText;
-                output.className = 'output success';
-            } else {
-                output.textContent = `Error: ${result.errorMessage}`;
-                output.className = 'output error';
-            }
+            return runToolCard('hash-output', 'Calculating...', 'crypto.hash', input, { algorithm });
         }
 
         async function runPipeline() {
