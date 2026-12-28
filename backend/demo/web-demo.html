@@ -542,45 +542,34 @@
 
             const apiResponse = '{"status":"success","userId":"550e8400-e29b-41d4-a716-446655440000","username":"demo_user"}';
 
-            // Step 1: Format JSON
-            output.textContent += 'Step 1: Formatting JSON...\n';
-            const formatted = await executeTool('json.formatter', apiResponse, { indentSize: '2' });
-            if (!formatted.success) {
-                output.textContent += `Error: ${formatted.errorMessage}\n`;
-                output.className = 'output error';
-                return;
+            let stepNumber = 0;
+            async function runStep(action, heading, toolId, input, parameters) {
+                output.textContent += `Step ${++stepNumber}: ${action}\n`;
+                const result = await executeTool(toolId, input, parameters);
+                if (result.success) {
+                    output.textContent += `✓ ${heading}:\n${result.outputText}\n\n`;
+                } else {
+                    output.textContent += `Error: ${result.errorMessage}\n`;
+                    output.className = 'output error';
+                }
+                return result;
             }
-            output.textContent += `✓ Formatted:\n${formatted.outputText}\n\n`;
 
-            // Step 2: Generate UUIDs
-            output.textContent += 'Step 2: Generating UUIDs...\n';
-            const uuids = await executeTool('generation.uuid', '', { count: '3' });
-            if (!uuids.success) {
-                output.textContent += `Error: ${uuids.errorMessage}\n`;
-                output.className = 'output error';
-                return;
-            }
-            output.textContent += `✓ Session IDs:\n${uuids.outputText}\n\n`;
+            const formatted = await runStep('Formatting JSON...', 'Formatted',
+                'json.formatter', apiResponse, { indentSize: '2' });
+            if (!formatted.success) return;
 
-            // Step 3: Hash
-            output.textContent += 'Step 3: Calculating hash...\n';
-            const hash = await executeTool('crypto.hash', formatted.outputText, { algorithm: 'sha256' });
-            if (!hash.success) {
-                output.textContent += `Error: ${hash.errorMessage}\n`;
-                output.className = 'output error';
-                return;
-            }
-            output.textContent += `✓ SHA-256:\n${hash.outputText}\n\n`;
+            const uuids = await runStep('Generating UUIDs...', 'Session IDs',
+                'generation.uuid', '', { count: '3' });
+            if (!uuids.success) return;
 
-            // Step 4: Base64 encode
-            output.textContent += 'Step 4: Encoding hash...\n';
-            const encoded = await executeTool('encoding.base64', hash.outputText, { mode: 'encode' });
-            if (!encoded.success) {
-                output.textContent += `Error: ${encoded.errorMessage}\n`;
-                output.className = 'output error';
-                return;
-            }
-            output.textContent += `✓ Base64:\n${encoded.outputText}\n\n`;
+            const hash = await runStep('Calculating hash...', 'SHA-256',
+                'crypto.hash', formatted.outputText, { algorithm: 'sha256' });
+            if (!hash.success) return;
+
+            const encoded = await runStep('Encoding hash...', 'Base64',
+                'encoding.base64', hash.outputText, { mode: 'encode' });
+            if (!encoded.success) return;
 
             output.textContent += '═══════════════════════════════════\n';
             output.textContent += '✓ Pipeline completed successfully!\n';

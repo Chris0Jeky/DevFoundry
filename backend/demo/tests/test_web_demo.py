@@ -81,6 +81,41 @@ class DemoTest(unittest.TestCase):
         expect(out).to_have_class("output error")
         expect(out).to_have_text("Error: Network error: offline test. Make sure the API is running.")
 
+    def test_pipeline_success_and_each_failure_boundary(self):
+        page = self.page
+        out = page.locator("#pipeline-output")
+        sample = '{"status":"success","userId":"550e8400-e29b-41d4-a716-446655440000","username":"demo_user"}'
+        steps = [
+            ("Formatting JSON...", "Formatted", "json.formatter", sample, {"indentSize": "2"}, "<json>"),
+            ("Generating UUIDs...", "Session IDs", "generation.uuid", "", {"count": "3"}, "id-1\nid-2"),
+            ("Calculating hash...", "SHA-256", "crypto.hash", "<json>", {"algorithm": "sha256"}, "sum"),
+            ("Encoding hash...", "Base64", "encoding.base64", "sum", {"mode": "encode"}, ""),
+        ]
+        for failure in (None, 0, 1, 2, 3):
+            with self.subTest(failed_step=failure):
+                page.get_by_role("button", name="Run Pipeline Demo").click()
+                log = "Running pipeline...\n\n"
+                for i, (action, heading, tool, text, params, result) in enumerate(steps):
+                    log += f"Step {i + 1}: {action}\n"
+                    self.assertEqual(out.text_content(), log)
+                    self.assertEqual(out.get_attribute("class"), "output")
+                    self.assertEqual(page.evaluate("sent.splice(0)"), [
+                        [BASE + tool + "/run", "POST", {"text": text, "parameters": params}]
+                    ])
+                    if i == failure:
+                        page.evaluate("answer({success:false, errorMessage:'test error'})")
+                        expect(out).to_have_class("output error")
+                        log += "Error: test error\n"
+                        break
+                    page.evaluate("value => answer({success:true, outputText:value})", result)
+                    log += f"✓ {heading}:\n{result}\n\n"
+                else:
+                    expect(out).to_have_class("output success")
+                    log += "═══════════════════════════════════\n✓ Pipeline completed successfully!\n"
+                self.assertEqual(out.text_content(), log)
+                self.assertEqual(page.evaluate("sent"), [])
+                self.assertEqual(out.locator("*").count(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
